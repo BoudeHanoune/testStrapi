@@ -11,6 +11,10 @@ const config: Core.Config.Middlewares = [
   'strapi::session',
   'strapi::favicon',
   'strapi::public',
+  {
+    name: 'global::tenant',
+    config: {}
+  }
 ];
 
 export default config;
