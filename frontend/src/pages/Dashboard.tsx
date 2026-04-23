@@ -1,13 +1,17 @@
 import { useEffect, useState } from "react";
 import getUsers from "../application/queries/users/getUsers.query";
-import { getToken } from "../infrastructure/tokenStorage";
+import { getToken, removeToken } from "../infrastructure/tokenStorage";
 import type { User } from "../domain/User";
 import deleteUser from "../application/commands/users/deleteUser.command";
 import CreateUserModal from "../components/CreateUserModal";
+import UpdateUserModal from "../components/EditUserModal";
+import { useNavigate } from "react-router-dom";
 
 
 
 function Dashboard(){
+    const nav = useNavigate()
+    const [selectedUser, setSelectedUser] = useState<User | null>(null)
     const [users, setUsers] = useState<User[]>([])
     const token = getToken()
     const [showModal, setShowModal] = useState(false)
@@ -36,6 +40,7 @@ function Dashboard(){
     return(
         <div>
             <h1>Dashboard</h1>
+            <button onClick={() => {removeToken(); nav("/login")}}>Se déconnecter</button>
             <button onClick={() => setFilter("tous")}>Tous</button>
             <button onClick={() => setFilter("admin")}>Admin</button>
             <button onClick={() => setFilter("super_admin")}>Super Admin</button>
@@ -57,7 +62,7 @@ function Dashboard(){
                             <td>{user.role?.name}</td>
                             <td>
                                 <button onClick={() => handleDelete(user.id)}>Supprimer</button>
-                                <button>Modifier</button>
+                                <button onClick={() => setSelectedUser(user)}>Modifier</button>
                             </td>
                         </tr>
                     ))}
@@ -72,6 +77,16 @@ function Dashboard(){
                         loadUsers()
                     }}
                  />
+            )}
+            {selectedUser && (
+                <UpdateUserModal 
+                    user={selectedUser}
+                    onClose={() => setSelectedUser(null)}
+                    onSuccess={() => {
+                        setSelectedUser(null)
+                        loadUsers()
+                    }}
+                />
             )}
         </div>
     )

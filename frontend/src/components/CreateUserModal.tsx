@@ -15,12 +15,6 @@ function CreateUserModal({onClose, onSuccess} : CreateUserModalProps){
     const token = getToken()
 
     function handleSubmit(){
-        console.log("handleSubmit appelé")
-        console.log("token:", token)
-        console.log("username:", username)
-        console.log("email:", email)
-        console.log("password:", password)
-        console.log("role:", role)
         if(token){
             createUser(token, username, email, password, role)
                 .then(response => onSuccess())    
